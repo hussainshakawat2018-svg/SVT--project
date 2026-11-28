@@ -63,4 +63,40 @@ class SnippetUnitTest {
                 Arguments.of("", "", "")
         );
     }
+
+    // =========================================================================
+    // 2. Mockito Mock Tests: SnippetManager.delete() & getUserLanguages()
+    // =========================================================================
+
+    @Test
+    void testDeleteExecutesWithSnippetIdAndOwnerId() throws SQLException {
+        StatementGateway stmt = mock(StatementGateway.class);
+        when(stmt.execute(5, 1)).thenReturn(true);
+
+        DatabaseGateway db = mock(DatabaseGateway.class);
+        when(db.prepare("DELETE FROM snippets WHERE id = ? AND user_id = ?")).thenReturn(stmt);
+
+        SnippetManager snippet = new SnippetManager(db);
+        assertTrue(snippet.delete(5, 1));
+
+        verify(db, times(1)).prepare("DELETE FROM snippets WHERE id = ? AND user_id = ?");
+        verify(stmt, times(1)).execute(5, 1);
+    }
+
+    @Test
+    void testGetUserLanguagesFetchesColumnListForUser() throws SQLException {
+        StatementGateway stmt = mock(StatementGateway.class);
+        when(stmt.execute(7)).thenReturn(true);
+        when(stmt.fetchColumnList()).thenReturn(List.of("javascript", "php", "sql"));
+
+        DatabaseGateway db = mock(DatabaseGateway.class);
+        when(db.prepare(argThat(sql -> sql != null && sql.contains("SELECT DISTINCT language FROM snippets"))))
+                .thenReturn(stmt);
+
+        SnippetManager snippet = new SnippetManager(db);
+        assertEquals(List.of("javascript", "php", "sql"), snippet.getUserLanguages(7));
+
+        verify(stmt, times(1)).execute(7);
+        verify(stmt, times(1)).fetchColumnList();
+    }
 }
