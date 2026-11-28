@@ -40,6 +40,13 @@ require_once __DIR__ . '/../includes/header.php';
     </a>
 </div>
 
+<?php if (!empty($tag)): ?>
+    <div class="alert alert-info py-2 d-flex justify-content-between align-items-center mb-3">
+        <span>Filtering by tag: <strong>#<?php echo htmlspecialchars($tag); ?></strong></span>
+        <a href="dashboard.php" class="btn btn-sm btn-outline-info">Clear Tag Filter ✕</a>
+    </div>
+<?php endif; ?>
+
 <!-- Search and Filter Bar -->
 <div class="card shadow-sm border-0 mb-4 p-3 bg-body-tertiary">
     <form method="GET" action="dashboard.php" id="filterForm" class="row g-2 align-items-center">

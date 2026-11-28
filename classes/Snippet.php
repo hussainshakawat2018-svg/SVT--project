@@ -29,15 +29,17 @@ class Snippet {
         }
 
         if (!empty($tag)) {
-            $whereClause .= " AND t.name = ?";
+            $whereClause .= " AND EXISTS (
+                SELECT 1 FROM snippet_tags st_filter 
+                JOIN tags t_filter ON st_filter.tag_id = t_filter.id 
+                WHERE st_filter.snippet_id = s.id AND t_filter.name = ?
+            )";
             $params[] = $tag;
         }
 
         // Count total matching records for pagination
         $countSql = "SELECT COUNT(DISTINCT s.id) as total 
                      FROM snippets s 
-                     LEFT JOIN snippet_tags st ON s.id = st.snippet_id
-                     LEFT JOIN tags t ON st.tag_id = t.id
                      $whereClause";
         $countStmt = $this->pdo->prepare($countSql);
         $countStmt->execute($params);

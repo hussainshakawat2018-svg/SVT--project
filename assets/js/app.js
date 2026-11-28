@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
             button.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Deleting...';
 
             try {
-                const response = await fetch('delete_snippet.php', {
+                const response = await fetch('/codesnip-vault/public/delete_snippet.php', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!id || !confirm('Are you sure you want to delete this snippet?')) return;
                 btn.disabled = true;
                 btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Deleting...';
-                const res = await fetch('delete_snippet.php', {
+                const res = await fetch('/codesnip-vault/public/delete_snippet.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ id })

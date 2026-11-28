@@ -34,6 +34,11 @@ $isDarkMode = !empty($_SESSION['dark_mode']);
                 </li>
 
                 <?php if (isset($_SESSION['user_id'])): ?>
+                    <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+                        <li class="nav-item">
+                            <a class="nav-link text-warning fw-semibold" href="/codesnip-vault/public/admin.php">🛡️ Admin</a>
+                        </li>
+                    <?php endif; ?>
                     <li class="nav-item">
                         <a class="nav-link" href="/codesnip-vault/public/dashboard.php">Dashboard</a>
                     </li>
