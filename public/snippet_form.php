@@ -9,6 +9,7 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../classes/Snippet.php';
+require_once __DIR__ . '/../classes/Csrf.php';
 
 $snippetModel = new Snippet($pdo);
 $userId = $_SESSION['user_id'];
@@ -59,26 +60,30 @@ if ($snippetId > 0) {
 
 // Handle Form Submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title       = trim($_POST['title'] ?? '');
-    $language    = strtolower(trim($_POST['language'] ?? 'php'));
-    $description = trim($_POST['description'] ?? '');
-    $code        = $_POST['code'] ?? '';
-    $tags        = trim($_POST['tags'] ?? '');
-
-    if (empty($title) || empty($code) || empty($language)) {
-        $error = "Title, language, and code are required.";
+    if (!Csrf::validate($_POST['csrf_token'] ?? '')) {
+        $error = "Session expired or invalid form request. Please try again.";
     } else {
-        if ($isEdit) {
-            $result = $snippetModel->update($snippetId, $userId, $title, $description, $code, $language, $tags);
-        } else {
-            $result = $snippetModel->create($userId, $title, $description, $code, $language, $tags);
-        }
+        $title       = trim($_POST['title'] ?? '');
+        $language    = strtolower(trim($_POST['language'] ?? 'php'));
+        $description = trim($_POST['description'] ?? '');
+        $code        = $_POST['code'] ?? '';
+        $tags        = trim($_POST['tags'] ?? '');
 
-        if ($result === true) {
-            header("Location: dashboard.php");
-            exit;
+        if (empty($title) || empty($code) || empty($language)) {
+            $error = "Title, language, and code are required.";
         } else {
-            $error = $result;
+            if ($isEdit) {
+                $result = $snippetModel->update($snippetId, $userId, $title, $description, $code, $language, $tags);
+            } else {
+                $result = $snippetModel->create($userId, $title, $description, $code, $language, $tags);
+            }
+
+            if ($result === true) {
+                header("Location: dashboard.php");
+                exit;
+            } else {
+                $error = $result;
+            }
         }
     }
 }
@@ -99,6 +104,7 @@ require_once __DIR__ . '/../includes/header.php';
             <?php endif; ?>
 
             <form method="POST" action="">
+                <?php echo Csrf::field(); ?>
                 <!-- Title & Language in two columns -->
                 <div class="row g-3 mb-3">
                     <div class="col-md-8">

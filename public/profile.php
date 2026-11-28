@@ -9,6 +9,7 @@ if (!isset($_SESSION['user_id'])) {
 
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../classes/User.php';
+require_once __DIR__ . '/../classes/Csrf.php';
 
 $userModel = new User($pdo);
 $userId = $_SESSION['user_id'];
@@ -20,29 +21,37 @@ $passwordSuccess = '';
 
 // Handle Profile Info Update
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_profile') {
-    $newUsername = trim($_POST['username'] ?? '');
-    $newEmail    = trim($_POST['email'] ?? '');
-
-    $result = $userModel->updateProfile($userId, $newUsername, $newEmail);
-    if ($result === true) {
-        $_SESSION['username'] = $newUsername; // Keep session synced
-        $profileSuccess = "Profile updated successfully!";
+    if (!Csrf::validate($_POST['csrf_token'] ?? '')) {
+        $profileError = "Invalid form session. Please try again.";
     } else {
-        $profileError = $result;
+        $newUsername = trim($_POST['username'] ?? '');
+        $newEmail    = trim($_POST['email'] ?? '');
+
+        $result = $userModel->updateProfile($userId, $newUsername, $newEmail);
+        if ($result === true) {
+            $_SESSION['username'] = $newUsername; // Keep session synced
+            $profileSuccess = "Profile updated successfully!";
+        } else {
+            $profileError = $result;
+        }
     }
 }
 
 // Handle Password Change
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'update_password') {
-    $currentPassword = $_POST['current_password'] ?? '';
-    $newPassword     = $_POST['new_password'] ?? '';
-    $confirmPassword = $_POST['confirm_password'] ?? '';
-
-    $result = $userModel->updatePassword($userId, $currentPassword, $newPassword, $confirmPassword);
-    if ($result === true) {
-        $passwordSuccess = "Password changed successfully!";
+    if (!Csrf::validate($_POST['csrf_token'] ?? '')) {
+        $passwordError = "Invalid form session. Please try again.";
     } else {
-        $passwordError = $result;
+        $currentPassword = $_POST['current_password'] ?? '';
+        $newPassword     = $_POST['new_password'] ?? '';
+        $confirmPassword = $_POST['confirm_password'] ?? '';
+
+        $result = $userModel->updatePassword($userId, $currentPassword, $newPassword, $confirmPassword);
+        if ($result === true) {
+            $passwordSuccess = "Password changed successfully!";
+        } else {
+            $passwordError = $result;
+        }
     }
 }
 
@@ -86,6 +95,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php endif; ?>
 
                     <form method="POST" action="">
+                        <?php echo Csrf::field(); ?>
                         <input type="hidden" name="action" value="update_profile">
 
                         <div class="mb-3">
@@ -119,6 +129,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php endif; ?>
 
                     <form method="POST" action="">
+                        <?php echo Csrf::field(); ?>
                         <input type="hidden" name="action" value="update_password">
 
                         <div class="mb-3">

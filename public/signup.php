@@ -9,26 +9,31 @@ if (isset($_SESSION['user_id'])) {
 
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../classes/User.php';
+require_once __DIR__ . '/../classes/Csrf.php';
 
 $error = '';
 $success = '';
 
 // If form is submitted
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $user = new User($pdo);
-
-    $username         = trim($_POST['username'] ?? '');
-    $email            = trim($_POST['email'] ?? '');
-    $password         = $_POST['password'] ?? '';
-    $confirm_password = $_POST['confirm_password'] ?? '';
-
-    $result = $user->register($username, $email, $password, $confirm_password);
-
-    if ($result === true) {
-        header("Location: signup_success.php");
-        exit;
+    if (!Csrf::validate($_POST['csrf_token'] ?? '')) {
+        $error = "Session expired or invalid form request. Please try again.";
     } else {
-        $error = $result;
+        $user = new User($pdo);
+
+        $username         = trim($_POST['username'] ?? '');
+        $email            = trim($_POST['email'] ?? '');
+        $password         = $_POST['password'] ?? '';
+        $confirm_password = $_POST['confirm_password'] ?? '';
+
+        $result = $user->register($username, $email, $password, $confirm_password);
+
+        if ($result === true) {
+            header("Location: signup_success.php");
+            exit;
+        } else {
+            $error = $result;
+        }
     }
 }
 
@@ -52,6 +57,7 @@ require_once __DIR__ . '/../includes/header.php';
             <?php endif; ?>
 
             <form method="POST" action="" id="signupForm">
+                <?php echo Csrf::field(); ?>
                 <div class="mb-3">
                     <label for="username" class="form-label">Username</label>
                     <input type="text" class="form-control" id="username" name="username" 

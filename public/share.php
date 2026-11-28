@@ -27,7 +27,7 @@ require_once __DIR__ . '/../includes/header.php';
 <div class="row justify-content-center py-4">
     <div class="col-lg-9">
         <?php if (!$snippet): ?>
-            <div class="text-center py-5 border rounded-4 bg-white shadow-sm p-4">
+            <div class="text-center py-5 border rounded-4 bg-body-tertiary shadow-sm p-4">
                 <div class="display-3 text-secondary mb-3">🔒</div>
                 <h3 class="fw-bold mb-2">Snippet Unavailable</h3>
                 <p class="text-secondary mb-4">

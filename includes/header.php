@@ -2,9 +2,10 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+$isDarkMode = !empty($_SESSION['dark_mode']);
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="<?php echo $isDarkMode ? 'dark' : 'light'; ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,14 +18,21 @@ if (session_status() === PHP_SESSION_NONE) {
 <body>
 
 <!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg border-bottom sticky-top bg-body-tertiary">
     <div class="container">
-        <a class="navbar-brand" href="/codesnip-vault/">CodeSnip Vault</a>
+        <a class="navbar-brand fw-bold" href="/codesnip-vault/">📦 CodeSnip Vault</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
             <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav ms-auto align-items-center">
+                <!-- Dark Mode Toggle Button -->
+                <li class="nav-item me-2">
+                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" id="themeToggleBtn" type="button" title="Toggle Theme">
+                        <span id="themeIcon"><?php echo $isDarkMode ? '☀️ Light' : '🌙 Dark'; ?></span>
+                    </button>
+                </li>
+
                 <?php if (isset($_SESSION['user_id'])): ?>
                     <li class="nav-item">
                         <a class="nav-link" href="/codesnip-vault/public/dashboard.php">Dashboard</a>
@@ -33,14 +41,14 @@ if (session_status() === PHP_SESSION_NONE) {
                         <a class="nav-link" href="/codesnip-vault/public/profile.php">Profile</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/codesnip-vault/public/logout.php">Logout</a>
+                        <a class="nav-link text-danger" href="/codesnip-vault/public/logout.php">Logout</a>
                     </li>
                 <?php else: ?>
                     <li class="nav-item">
                         <a class="nav-link" href="/codesnip-vault/public/login.php">Login</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="/codesnip-vault/public/signup.php">Signup</a>
+                        <a class="nav-link btn btn-primary text-white btn-sm ms-2 px-3" href="/codesnip-vault/public/signup.php">Signup</a>
                     </li>
                 <?php endif; ?>
             </ul>

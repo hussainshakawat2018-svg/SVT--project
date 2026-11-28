@@ -42,16 +42,16 @@ require_once __DIR__ . '/../includes/header.php';
 
 <!-- Search and Filter Bar -->
 <div class="card shadow-sm border-0 mb-4 p-3 bg-body-tertiary">
-    <form method="GET" action="dashboard.php" class="row g-2 align-items-center">
+    <form method="GET" action="dashboard.php" id="filterForm" class="row g-2 align-items-center">
         <div class="col-md-5">
             <div class="input-group">
-                <span class="input-group-text bg-white">🔍</span>
-                <input type="text" name="search" class="form-control" placeholder="Search by title, description or code..." 
-                       value="<?php echo htmlspecialchars($search); ?>">
+                <span class="input-group-text bg-body" id="searchSpinner">🔍</span>
+                <input type="text" id="liveSearchInput" name="search" class="form-control" placeholder="Type to live search..." 
+                       value="<?php echo htmlspecialchars($search); ?>" autocomplete="off">
             </div>
         </div>
         <div class="col-md-3">
-            <select name="language" class="form-select">
+            <select id="liveLanguageSelect" name="language" class="form-select">
                 <option value="">All Languages</option>
                 <?php foreach ($availableLanguages as $lang): ?>
                     <option value="<?php echo htmlspecialchars($lang); ?>" <?php echo ($language === $lang) ? 'selected' : ''; ?>>
@@ -71,9 +71,10 @@ require_once __DIR__ . '/../includes/header.php';
     </form>
 </div>
 
+<div id="snippetFeedContainer">
 <!-- Snippet Feed -->
 <?php if (empty($snippets)): ?>
-    <div class="text-center py-5 border rounded-3 bg-white shadow-sm">
+    <div class="text-center py-5 border rounded-3 bg-body-tertiary shadow-sm">
         <div class="display-6 text-muted mb-3">📄</div>
         <h4>No snippets found</h4>
         <p class="text-secondary">
@@ -177,5 +178,6 @@ require_once __DIR__ . '/../includes/header.php';
         </nav>
     <?php endif; ?>
 <?php endif; ?>
+</div> <!-- /#snippetFeedContainer -->
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

@@ -53,12 +53,17 @@ class User {
     }
 
     /**
-     * Login a user by email OR username
+     * Login a user by email OR username with rate limiting
      * Returns user data array on success, or an error message string on failure
      */
-    public function login($identifier, $password) {
+    public function login($identifier, $password, $ip_address = '127.0.0.1') {
         if (empty($identifier) || empty($password)) {
             return "All fields are required.";
+        }
+
+        // Check if IP or email is rate-limited (5 attempts in past 15 minutes)
+        if ($this->isRateLimited($identifier, $ip_address)) {
+            return "Too many failed login attempts. Please wait 15 minutes before trying again.";
         }
 
         // Find user by username OR email
@@ -66,16 +71,44 @@ class User {
         $stmt->execute([$identifier, $identifier]);
         $user = $stmt->fetch();
 
-        if (!$user) {
+        if (!$user || !password_verify($password, $user['password'])) {
+            $this->recordFailedAttempt($identifier, $ip_address);
             return "Invalid username/email or password.";
         }
 
-        // Verify password
-        if (!password_verify($password, $user['password'])) {
-            return "Invalid username/email or password.";
-        }
+        // Success: clear previous failed attempts
+        $this->clearLoginAttempts($user['email'], $ip_address);
 
         return $user;
+    }
+
+    /**
+     * Check if 5 or more failed attempts occurred in the last 15 minutes
+     */
+    public function isRateLimited($identifier, $ip_address) {
+        $sql = "SELECT COUNT(*) FROM login_attempts 
+                WHERE (email = ? OR ip_address = ?) 
+                AND attempted_at >= (NOW() - INTERVAL 15 MINUTE)";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([$identifier, $ip_address]);
+        $attempts = (int) $stmt->fetchColumn();
+        return $attempts >= 5;
+    }
+
+    /**
+     * Record a failed login attempt
+     */
+    private function recordFailedAttempt($identifier, $ip_address) {
+        $stmt = $this->pdo->prepare("INSERT INTO login_attempts (email, ip_address) VALUES (?, ?)");
+        $stmt->execute([$identifier, $ip_address]);
+    }
+
+    /**
+     * Clear failed attempts on successful login
+     */
+    private function clearLoginAttempts($email, $ip_address) {
+        $stmt = $this->pdo->prepare("DELETE FROM login_attempts WHERE email = ? OR ip_address = ?");
+        $stmt->execute([$email, $ip_address]);
     }
 
     /**
