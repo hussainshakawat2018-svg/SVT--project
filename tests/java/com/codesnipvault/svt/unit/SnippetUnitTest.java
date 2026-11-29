@@ -99,4 +99,41 @@ class SnippetUnitTest {
         verify(stmt, times(1)).execute(7);
         verify(stmt, times(1)).fetchColumnList();
     }
+
+    // =========================================================================
+    // 3. Error Handling (Mocked DB Exceptions & Transaction Rollback)
+    // =========================================================================
+
+    @Test
+    void testCreateRollsBackTransactionAndReturnsFriendlyErrorOnDatabaseException() throws SQLException {
+        DatabaseGateway db = mock(DatabaseGateway.class);
+        when(db.prepare(anyString())).thenThrow(new SQLException("Simulated DB insert failure"));
+
+        SnippetManager snippet = new SnippetManager(db);
+        String result = String.valueOf(snippet.create(1, "Valid Title", "Desc", "echo \"hi\";", "php", "demo"));
+
+        verify(db, times(1)).beginTransaction();
+        verify(db, times(1)).prepare(anyString());
+        verify(db, times(1)).rollBack();
+        verify(db, never()).commit();
+        assertTrue(result.startsWith("Failed to save snippet:"));
+        assertTrue(result.contains("Simulated DB insert failure"));
+    }
+
+    @Test
+    void testUpdateRollsBackTransactionAndReturnsFriendlyErrorOnDatabaseException() throws SQLException {
+        DatabaseGateway db = mock(DatabaseGateway.class);
+        when(db.prepare(anyString())).thenThrow(new SQLException("Simulated DB update failure"));
+
+        SnippetManager snippet = new SnippetManager(db);
+        String result = String.valueOf(snippet.update(5, 1, "Valid Title", "Desc", "echo \"hi\";", "php", "demo"));
+
+        verify(db, times(1)).beginTransaction();
+        verify(db, times(1)).prepare(anyString());
+        verify(db, times(1)).rollBack();
+        verify(db, never()).commit();
+        assertTrue(result.startsWith("Failed to update snippet:"));
+        assertTrue(result.contains("Simulated DB update failure"));
+    }
 }
+
