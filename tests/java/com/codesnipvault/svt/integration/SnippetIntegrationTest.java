@@ -83,4 +83,76 @@ class SnippetIntegrationTest {
                 .toList();
         assertEquals(List.of("auth", "database", "pdo"), tags);
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testGetUserSnippetsSearchLanguageTagFiltersAndPagination() throws SQLException {
+        // Seed 12 snippets for User A
+        for (int i = 1; i <= 10; i++) {
+            snippetModel.create(
+                    userAId,
+                    "PHP Snippet " + i,
+                    "Description item " + i,
+                    "echo 'hello " + i + "';",
+                    "php",
+                    i <= 3 ? "backend, auth" : "backend"
+            );
+        }
+        snippetModel.create(
+                userAId,
+                "Fetch Helper",
+                "Async API caller",
+                "fetch(\"/api/snippets.php\")",
+                "javascript",
+                "frontend, auth"
+        );
+        snippetModel.create(
+                userAId,
+                "Schema Index",
+                "Table index SQL",
+                "CREATE INDEX idx_title ON snippets(title);",
+                "sql",
+                "database"
+        );
+
+        // Page 1 & Page 2 pagination (limit 10, total 12)
+        Map<String, Object> page1 = snippetModel.getUserSnippets(userAId, 1, 10);
+        assertEquals(12, page1.get("total"));
+        assertEquals(2.0, ((Number) page1.get("totalPages")).doubleValue());
+        assertEquals(10, ((List<Map<String, Object>>) page1.get("snippets")).size());
+
+        Map<String, Object> page2 = snippetModel.getUserSnippets(userAId, 2, 10);
+        assertEquals(2, ((List<Map<String, Object>>) page2.get("snippets")).size());
+
+        // Out-of-range page returns empty snippets cleanly
+        Map<String, Object> page99 = snippetModel.getUserSnippets(userAId, 99, 10);
+        assertEquals(12, page99.get("total"));
+        assertEquals(List.of(), page99.get("snippets"));
+
+        // Search in code body
+        Map<String, Object> codeSearch = snippetModel.getUserSnippets(userAId, 1, 10, "CREATE INDEX");
+        assertEquals(1, codeSearch.get("total"));
+        List<Map<String, Object>> codeMatches = (List<Map<String, Object>>) codeSearch.get("snippets");
+        assertEquals("Schema Index", codeMatches.get(0).get("title"));
+
+        // Filter by language + tag combined
+        Map<String, Object> combined = snippetModel.getUserSnippets(userAId, 1, 10, "", "php", "auth");
+        assertEquals(3, combined.get("total"));
+
+        // Search with no matches
+        Map<String, Object> empty = snippetModel.getUserSnippets(userAId, 1, 10, "does_not_exist_xyz");
+        assertEquals(0, empty.get("total"));
+        assertEquals(List.of(), empty.get("snippets"));
+    }
+
+    @Test
+    void testGetUserLanguagesReturnsDistinctSortedLanguages() throws SQLException {
+        snippetModel.create(userAId, "S1", "", "SELECT 1;", "SQL", "");
+        snippetModel.create(userAId, "S2", "", "echo 1;", "PHP", "");
+        snippetModel.create(userAId, "S3", "", "echo 2;", "php", "");
+        snippetModel.create(userBId, "S4", "", "print(1)", "python", "");
+
+        List<String> languages = snippetModel.getUserLanguages(userAId);
+        assertEquals(List.of("php", "sql"), languages);
+    }
 }
