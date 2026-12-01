@@ -155,4 +155,35 @@ class SnippetIntegrationTest {
         List<String> languages = snippetModel.getUserLanguages(userAId);
         assertEquals(List.of("php", "sql"), languages);
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testUpdateModifiesFieldsAndSyncsTags() throws SQLException {
+        snippetModel.create(userAId, "Old Title", "Old Desc", "old();", "php", "alpha, beta");
+        List<Map<String, Object>> list = (List<Map<String, Object>>) snippetModel.getUserSnippets(userAId).get("snippets");
+        int snippetId = ((Number) list.get(0).get("id")).intValue();
+
+        Object updated = snippetModel.update(
+                snippetId,
+                userAId,
+                "New Title",
+                "New Desc",
+                "console.log(1);",
+                "JavaScript",
+                "beta, gamma"
+        );
+        assertEquals(Boolean.TRUE, updated);
+
+        Map<String, Object> row = snippetModel.getSnippetById(snippetId, userAId);
+        assertEquals("New Title", row.get("title"));
+        assertEquals("New Desc", row.get("description"));
+        assertEquals("console.log(1);", row.get("code"));
+        assertEquals("javascript", row.get("language"));
+
+        List<String> tags = Arrays.stream(String.valueOf(row.get("tag_names")).split(","))
+                .map(String::trim)
+                .sorted()
+                .toList();
+        assertEquals(List.of("beta", "gamma"), tags);
+    }
 }
