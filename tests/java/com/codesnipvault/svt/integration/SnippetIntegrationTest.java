@@ -186,4 +186,47 @@ class SnippetIntegrationTest {
                 .toList();
         assertEquals(List.of("beta", "gamma"), tags);
     }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testDeleteRemovesSnippetAndCascadesSnippetTags() throws SQLException {
+        snippetModel.create(userAId, "To Delete", "", "echo 1;", "php", "temp, cleanup");
+        List<Map<String, Object>> list = (List<Map<String, Object>>) snippetModel.getUserSnippets(userAId).get("snippets");
+        int snippetId = ((Number) list.get(0).get("id")).intValue();
+
+        assertEquals(2, countSnippetTags(snippetId));
+        assertTrue(snippetModel.delete(snippetId, userAId));
+
+        assertNull(snippetModel.getSnippetById(snippetId, userAId));
+        assertEquals(0, countSnippetTags(snippetId));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void testOwnershipEnforcedOnGetSnippetByIdAndDeleteForOtherUser() throws SQLException {
+        snippetModel.create(userAId, "Private Snippet", "", "secret();", "php", "private");
+        List<Map<String, Object>> list = (List<Map<String, Object>>) snippetModel.getUserSnippets(userAId).get("snippets");
+        int snippetId = ((Number) list.get(0).get("id")).intValue();
+
+        // User B cannot view User A's snippet
+        assertNull(snippetModel.getSnippetById(snippetId, userBId));
+
+        // User B's delete call does not delete User A's snippet
+        snippetModel.delete(snippetId, userBId);
+        Map<String, Object> stillExists = snippetModel.getSnippetById(snippetId, userAId);
+        assertInstanceOf(Map.class, stillExists);
+        assertEquals("Private Snippet", stillExists.get("title"));
+    }
+
+    private int countSnippetTags(int snippetId) throws SQLException {
+        try (PreparedStatement ps = connection.prepareStatement(
+                "SELECT COUNT(*) FROM snippet_tags WHERE snippet_id = ?")) {
+            ps.setInt(1, snippetId);
+            try (ResultSet rs = ps.executeQuery()) {
+                assertTrue(rs.next());
+                return rs.getInt(1);
+            }
+        }
+    }
 }
+
