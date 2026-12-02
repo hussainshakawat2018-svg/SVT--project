@@ -233,4 +233,66 @@ class ApiEndpointsTest {
             }
         }
     }
+
+    // =========================================================================
+    // Unauthenticated & Error-Handling HTTP Tests
+    // =========================================================================
+
+    @Test
+    void testGetSnippetsApiRequiresAuthentication() throws IOException, InterruptedException {
+        HttpClient client = createClient(false);
+        HttpResult res = httpRequest(client, "GET", "/api/snippets.php", null, null);
+
+        assertEquals(401, res.status());
+        assertTrue(res.contentType().contains("application/json"));
+        assertNotNull(res.json());
+        assertFalse(res.json().get("success").getAsBoolean());
+    }
+
+    @Test
+    void testDeleteSnippetEndpointRequiresAuthentication() throws IOException, InterruptedException {
+        HttpClient client = createClient(false);
+        HttpResult res = httpRequest(client, "POST", "/public/delete_snippet.php", Map.of("id", 1), null);
+
+        assertEquals(401, res.status());
+        assertTrue(res.contentType().contains("application/json"));
+        assertNotNull(res.json());
+        assertFalse(res.json().get("success").getAsBoolean());
+    }
+
+    @Test
+    void testToggleThemeEndpointWorksForGuestUsers() throws IOException, InterruptedException {
+        HttpClient client = createClient(false);
+
+        HttpResult dark = httpRequest(client, "POST", "/public/toggle_theme.php", Map.of("dark_mode", 1), null);
+        assertEquals(200, dark.status());
+        assertTrue(dark.contentType().contains("application/json"));
+        assertTrue(dark.json().get("success").getAsBoolean());
+        assertTrue(dark.json().get("is_guest").getAsBoolean());
+        assertEquals(1, dark.json().get("dark_mode").getAsInt());
+
+        HttpResult light = httpRequest(client, "POST", "/public/toggle_theme.php", Map.of("dark_mode", 0), null);
+        assertEquals(200, light.status());
+        assertTrue(light.json().get("success").getAsBoolean());
+        assertTrue(light.json().get("is_guest").getAsBoolean());
+        assertEquals(0, light.json().get("dark_mode").getAsInt());
+    }
+
+    @Test
+    void testNotFoundPageReturns404Status() throws IOException, InterruptedException {
+        HttpClient client = createClient(false);
+        HttpResult res = httpRequest(client, "GET", "/public/404.php", null, null);
+
+        assertEquals(404, res.status());
+        assertTrue(res.body().contains("Page Not Found"));
+    }
+
+    @Test
+    void testSharePageShowsUnavailableMessageForFakeToken() throws IOException, InterruptedException {
+        HttpClient client = createClient(false);
+        HttpResult res = httpRequest(client, "GET", "/public/share.php?token=nonexistent_svt_token_999", null, null);
+
+        assertEquals(200, res.status());
+        assertTrue(res.body().contains("Snippet Unavailable"));
+    }
 }
