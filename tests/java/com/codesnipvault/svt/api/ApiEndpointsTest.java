@@ -295,4 +295,78 @@ class ApiEndpointsTest {
         assertEquals(200, res.status());
         assertTrue(res.body().contains("Snippet Unavailable"));
     }
+
+    // =========================================================================
+    // Authenticated API Contract, Filtering, Clamping & Error Tests
+    // =========================================================================
+
+    @Test
+    void testAuthenticatedApiSnippetsListFilterAndBoundsClamping()
+            throws IOException, InterruptedException, SQLException {
+        HttpClient client = createClient(true);
+        createAuthenticatedTempUserWithSnippets(client);
+
+        HttpResult all = httpRequest(client, "GET", "/api/snippets.php", null, null);
+        assertEquals(200, all.status());
+        assertTrue(all.contentType().contains("application/json"));
+        assertTrue(all.json().get("success").getAsBoolean());
+        assertEquals(2, all.json().get("total").getAsInt());
+        assertEquals(1, all.json().get("page").getAsInt());
+        assertEquals(1, all.json().get("totalPages").getAsInt());
+        JsonArray allSnippets = all.json().getAsJsonArray("snippets");
+        assertEquals(2, allSnippets.size());
+
+        // Filtered query with out-of-bounds page=0 and limit=999
+        HttpResult filtered = httpRequest(
+                client,
+                "GET",
+                "/api/snippets.php?search=Alpha&language=php&tag=api&page=0&limit=999",
+                null,
+                null
+        );
+        assertEquals(200, filtered.status());
+        assertTrue(filtered.json().get("success").getAsBoolean());
+        assertEquals(1, filtered.json().get("total").getAsInt());
+        assertEquals(1, filtered.json().get("page").getAsInt());
+        assertEquals(
+                "Alpha PHP Snippet",
+                filtered.json().getAsJsonArray("snippets").get(0).getAsJsonObject().get("title").getAsString()
+        );
+    }
+
+    @Test
+    void testDeleteSnippetEndpointMethodValidationBadIdAndSuccess()
+            throws IOException, InterruptedException, SQLException {
+        HttpClient client = createClient(true);
+        SeededUser seeded = createAuthenticatedTempUserWithSnippets(client);
+
+        HttpResult wrongMethod = httpRequest(client, "GET", "/public/delete_snippet.php", null, null);
+        assertEquals(405, wrongMethod.status());
+        assertFalse(wrongMethod.json().get("success").getAsBoolean());
+
+        HttpResult badId = httpRequest(client, "POST", "/public/delete_snippet.php", Map.of("id", 0), null);
+        assertEquals(400, badId.status());
+        assertFalse(badId.json().get("success").getAsBoolean());
+
+        HttpResult ok = httpRequest(client, "POST", "/public/delete_snippet.php", Map.of("id", seeded.alphaId()), null);
+        assertEquals(200, ok.status());
+        assertTrue(ok.json().get("success").getAsBoolean());
+
+        HttpResult after = httpRequest(client, "GET", "/api/snippets.php", null, null);
+        assertEquals(1, after.json().get("total").getAsInt());
+    }
+
+    @Test
+    void testToggleThemeEndpointPersistsForAuthenticatedUser()
+            throws IOException, InterruptedException, SQLException {
+        HttpClient client = createClient(true);
+        createAuthenticatedTempUserWithSnippets(client);
+
+        HttpResult res = httpRequest(client, "POST", "/public/toggle_theme.php", Map.of("dark_mode", 1), null);
+        assertEquals(200, res.status());
+        assertTrue(res.json().get("success").getAsBoolean());
+        assertEquals(1, res.json().get("dark_mode").getAsInt());
+        assertFalse(res.json().has("is_guest"));
+    }
 }
+
