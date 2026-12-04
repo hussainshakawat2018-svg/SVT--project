@@ -88,6 +88,8 @@ require_once __DIR__ . '/../includes/header.php';
                 <button type="submit" class="btn btn-primary w-100 py-2">Sign Up</button>
             </form>
 
+            <?php include __DIR__ . '/../includes/google_button.php'; ?>
+
             <p class="mt-3 text-center text-muted">
                 Already have an account? <a href="login.php" class="text-decoration-none">Log in</a>
             </p>

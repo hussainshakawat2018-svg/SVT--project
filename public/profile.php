@@ -115,10 +115,16 @@ require_once __DIR__ . '/../includes/header.php';
                 </div>
             </div>
 
-            <!-- Change Password Card -->
+            <!-- Change / Set Password Card -->
             <div class="col-md-6">
                 <div class="card shadow-sm border-0 h-100 p-4">
-                    <h4 class="fw-bold mb-3">Change Password</h4>
+                    <h4 class="fw-bold mb-3"><?php echo !empty($user['has_password']) ? 'Change Password' : 'Set Local Password'; ?></h4>
+
+                    <?php if (empty($user['has_password'])): ?>
+                        <div class="alert alert-info py-2 small">
+                            You signed in with Google. You can optionally set a local password below.
+                        </div>
+                    <?php endif; ?>
 
                     <?php if ($passwordError): ?>
                         <div class="alert alert-danger py-2"><?php echo htmlspecialchars($passwordError); ?></div>
@@ -132,11 +138,13 @@ require_once __DIR__ . '/../includes/header.php';
                         <?php echo Csrf::field(); ?>
                         <input type="hidden" name="action" value="update_password">
 
-                        <div class="mb-3">
-                            <label for="current_password" class="form-label fw-semibold">Current Password</label>
-                            <input type="password" class="form-control" id="current_password" name="current_password" 
-                                   placeholder="Enter your current password" required>
-                        </div>
+                        <?php if (!empty($user['has_password'])): ?>
+                            <div class="mb-3">
+                                <label for="current_password" class="form-label fw-semibold">Current Password</label>
+                                <input type="password" class="form-control" id="current_password" name="current_password" 
+                                       placeholder="Enter your current password" required>
+                            </div>
+                        <?php endif; ?>
 
                         <div class="mb-3">
                             <label for="new_password" class="form-label fw-semibold">New Password</label>
