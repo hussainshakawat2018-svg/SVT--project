@@ -1,3 +1,4 @@
 config/db.php
+config/google.php
 .DS_Store
 *.log

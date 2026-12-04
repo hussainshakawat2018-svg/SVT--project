@@ -71,6 +71,10 @@ class User {
         $stmt->execute([$identifier, $identifier]);
         $user = $stmt->fetch();
 
+        if ($user && empty($user['password'])) {
+            return "This account uses Google Sign-In. Please click 'Continue with Google'.";
+        }
+
         if (!$user || !password_verify($password, $user['password'])) {
             $this->recordFailedAttempt($identifier, $ip_address);
             return "Invalid username/email or password.";
@@ -115,9 +119,79 @@ class User {
      * Get user details by ID
      */
     public function getUserById($id) {
-        $stmt = $this->pdo->prepare("SELECT id, username, email, role, dark_mode, created_at FROM users WHERE id = ?");
+        $stmt = $this->pdo->prepare("SELECT id, username, email, role, dark_mode, (password IS NOT NULL) AS has_password, (google_id IS NOT NULL) AS has_google, created_at FROM users WHERE id = ?");
         $stmt->execute([$id]);
         return $stmt->fetch();
+    }
+
+    /**
+     * Find or create a user authenticated via Google OAuth
+     * Returns user data array on success, or an error message string on failure
+     */
+    public function loginOrRegisterWithGoogle($googleId, $email, $name = '') {
+        if (empty($googleId) || empty($email)) {
+            return "Google account did not return an email address.";
+        }
+
+        // 1. Check if user already linked with this Google ID
+        $stmt = $this->pdo->prepare("SELECT id, username, email, role, dark_mode FROM users WHERE google_id = ? LIMIT 1");
+        $stmt->execute([$googleId]);
+        $user = $stmt->fetch();
+
+        if ($user) {
+            return $user;
+        }
+
+        // 2. Check if an account with the same email already exists -> link it
+        $stmt = $this->pdo->prepare("SELECT id, username, email, role, dark_mode FROM users WHERE email = ? LIMIT 1");
+        $stmt->execute([$email]);
+        $existingUser = $stmt->fetch();
+
+        if ($existingUser) {
+            $linkStmt = $this->pdo->prepare("UPDATE users SET google_id = ? WHERE id = ?");
+            $linkStmt->execute([$googleId, $existingUser['id']]);
+            return $existingUser;
+        }
+
+        // 3. Create a brand-new user with a unique username
+        $username = $this->generateUniqueUsername($name, $email);
+
+        $insertStmt = $this->pdo->prepare("INSERT INTO users (username, email, password, google_id) VALUES (?, ?, NULL, ?)");
+        $insertStmt->execute([$username, $email, $googleId]);
+        $newId = $this->pdo->lastInsertId();
+
+        $fetchStmt = $this->pdo->prepare("SELECT id, username, email, role, dark_mode FROM users WHERE id = ?");
+        $fetchStmt->execute([$newId]);
+        return $fetchStmt->fetch();
+    }
+
+    /**
+     * Generate a clean, unique username from Google profile name or email
+     */
+    private function generateUniqueUsername($name, $email) {
+        $base = strtolower(trim($name));
+        $base = preg_replace('/[^a-z0-9_]/', '_', $base);
+        $base = trim(preg_replace('/_+/', '_', $base), '_');
+
+        if (strlen($base) < 3) {
+            $emailPrefix = explode('@', $email)[0];
+            $base = strtolower(preg_replace('/[^a-z0-9_]/', '_', $emailPrefix));
+            $base = trim($base, '_') ?: 'coder';
+        }
+
+        $base = substr($base, 0, 40);
+        $candidate = $base;
+        $counter = 1;
+
+        $checkStmt = $this->pdo->prepare("SELECT id FROM users WHERE username = ?");
+        while (true) {
+            $checkStmt->execute([$candidate]);
+            if (!$checkStmt->fetch()) {
+                return $candidate;
+            }
+            $candidate = $base . $counter;
+            $counter++;
+        }
     }
 
     /**
@@ -153,10 +227,10 @@ class User {
     }
 
     /**
-     * Change user password securely
+     * Change or set user password securely
      */
     public function updatePassword($id, $current_password, $new_password, $confirm_password) {
-        if (empty($current_password) || empty($new_password) || empty($confirm_password)) {
+        if (empty($new_password) || empty($confirm_password)) {
             return "All password fields are required.";
         }
 
@@ -173,8 +247,18 @@ class User {
         $stmt->execute([$id]);
         $user = $stmt->fetch();
 
-        if (!$user || !password_verify($current_password, $user['password'])) {
-            return "Current password is incorrect.";
+        if (!$user) {
+            return "User not found.";
+        }
+
+        // Require current password only if user already has a local password
+        if (!empty($user['password'])) {
+            if (empty($current_password)) {
+                return "All password fields are required.";
+            }
+            if (!password_verify($current_password, $user['password'])) {
+                return "Current password is incorrect.";
+            }
         }
 
         // Hash new password and update
