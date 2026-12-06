@@ -6,7 +6,7 @@ require_once __DIR__ . '/../includes/header.php';
 
 <div class="row justify-content-center py-5">
     <div class="col-md-7 col-lg-6 text-center">
-        <div class="card shadow-sm border-0 p-5 rounded-4 bg-white">
+        <div class="card shadow-sm border-0 p-5 rounded-4 bg-body-tertiary">
             <div class="display-1 fw-bold text-primary mb-2">404</div>
             <h2 class="fw-bold mb-3">Page Not Found</h2>
             <p class="text-secondary mb-4">
