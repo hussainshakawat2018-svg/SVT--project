@@ -10,64 +10,72 @@ if (isset($_SESSION['user_id'])) {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="row align-items-center py-5">
-    <div class="col-lg-7 text-center text-lg-start mb-4 mb-lg-0">
-        <h1 class="display-4 fw-bold mb-3">Your Personal Code Vault</h1>
+<div class="row align-items-center py-5 g-4">
+    <div class="col-lg-6 text-center text-lg-start">
+        <span class="gh-visibility-pill mb-3">Developer Snippet Library</span>
+        <h1 class="display-5 fw-bold mb-3">Your personal vault for reusable code.</h1>
         <p class="lead text-secondary mb-4">
-            Stop losing valuable code across old projects, messy chats, and random text files.
-            CodeSnip Vault gives you a searchable, private library for all the solutions you worked hard to build.
+            Stop losing useful snippets across old projects, chats, and text files.
+            Save, tag, filter, and share your own tested solutions in seconds.
         </p>
-        <div class="d-grid gap-2 d-md-flex justify-content-md-start">
-            <a href="public/signup.php" class="btn btn-primary btn-lg px-4 me-md-2">Get Started (Free)</a>
-            <a href="public/login.php" class="btn btn-outline-secondary btn-lg px-4">Log In</a>
+        <div class="d-grid gap-2 d-sm-flex justify-content-center justify-content-lg-start">
+            <a href="public/signup.php" class="btn btn-primary px-4 py-2">Create free account</a>
+            <a href="public/login.php" class="btn gh-btn px-4 py-2">Sign in</a>
         </div>
     </div>
-    <div class="col-lg-5">
-        <div class="card shadow-sm border-0 bg-dark text-light p-3 rounded-4">
-            <div class="card-body">
-                <div class="d-flex align-items-center mb-3">
-                    <span class="badge bg-danger me-2">PHP</span>
-                    <span class="badge bg-secondary">database</span>
-                    <span class="badge bg-secondary">pdo</span>
+
+    <div class="col-lg-6">
+        <div class="gh-gist-card">
+            <div class="gh-gist-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="gh-lang-dot lang-php"></span>
+                    <span class="gh-gist-title">pdo-connection.php</span>
+                    <span class="gh-visibility-pill">Private</span>
                 </div>
-                <h5 class="card-title text-info mb-2">PDO Safe Connection</h5>
-                <p class="card-text text-secondary small">Standard secure PDO setup with UTF-8 and exception mode.</p>
-                <pre class="bg-black text-success p-3 rounded small mb-0"><code>$pdo = new PDO($dsn, $user, $pass, [
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-]);</code></pre>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="gh-topic-pill">#database</span>
+                    <span class="gh-topic-pill">#pdo</span>
+                </div>
             </div>
+            <div class="gh-gist-meta text-secondary small">
+                Standard secure PDO setup with UTF-8 and exception mode.
+            </div>
+            <pre class="gh-code-pre"><code>&lt;?php
+$pdo = new PDO($dsn, $user, $pass, [
+    PDO::ATTR_ERRMODE            =&gt; PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE =&gt; PDO::FETCH_ASSOC,
+]);</code></pre>
         </div>
     </div>
 </div>
 
-<div class="row g-4 py-4 border-top">
+<div class="row g-3 py-4 border-top">
     <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm p-3">
+        <div class="card h-100 p-3">
             <div class="card-body">
-                <h5 class="fw-bold text-primary mb-2">🔒 Private by Default</h5>
+                <h6 class="fw-semibold mb-2">🔒 Private by default</h6>
                 <p class="text-secondary small mb-0">
-                    Your snippets remain strictly private to your account until you decide to share a read-only secret token link.
+                    Every snippet stays private to your vault unless you toggle on a revocable, read-only share link.
                 </p>
             </div>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm p-3">
+        <div class="card h-100 p-3">
             <div class="card-body">
-                <h5 class="fw-bold text-success mb-2">⚡ Lightning Fast Search</h5>
+                <h6 class="fw-semibold mb-2">⚡ Instant live search</h6>
                 <p class="text-secondary small mb-0">
-                    Filter across titles, descriptions, programming languages, and custom tags instantly with Fetch-powered queries.
+                    Search across titles, descriptions, and code bodies or filter by language and #tags with zero page reload.
                 </p>
             </div>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card h-100 border-0 shadow-sm p-3">
+        <div class="card h-100 p-3">
             <div class="card-body">
-                <h5 class="fw-bold text-info mb-2">📋 1-Click Copy & Share</h5>
+                <h6 class="fw-semibold mb-2">📋 One-click copy &amp; share</h6>
                 <p class="text-secondary small mb-0">
-                    Copy snippet code straight to your clipboard or generate secret unguessable links to share with classmates.
+                    Copy code directly to your clipboard or share a clean read-only snippet page with teammates.
                 </p>
             </div>
         </div>

@@ -1,1 +1,342 @@
-/* CodeSnip Vault - Custom Styles */
+/* CodeSnip Vault - GitHub / Primer Inspired Theme */
+
+:root,
+[data-bs-theme="light"] {
+    --gh-bg: #ffffff;
+    --gh-bg-subtle: #f6f8fa;
+    --gh-header-bg: #f6f8fa;
+    --gh-border: #d0d7de;
+    --gh-border-muted: #d8dee4;
+    --gh-text: #1f2328;
+    --gh-text-muted: #656d76;
+    --gh-accent: #0969da;
+    --gh-btn-primary: #1f883d;
+    --gh-btn-primary-hover: #1a7f37;
+    --gh-btn-primary-border: rgba(31, 35, 40, 0.15);
+    --gh-btn-default-bg: #f6f8fa;
+    --gh-btn-default-hover: #f3f4f6;
+    --gh-code-bg: #ffffff;
+    --gh-tag-bg: #ddf4ff;
+    --gh-tag-text: #0969da;
+    --gh-tag-hover-bg: #0969da;
+    --gh-danger: #cf222e;
+    --gh-success: #1a7f37;
+    --gh-success-bg: #dafbe1;
+    --gh-warning: #9a6700;
+}
+
+[data-bs-theme="dark"] {
+    --gh-bg: #0d1117;
+    --gh-bg-subtle: #161b22;
+    --gh-header-bg: #010409;
+    --gh-border: #30363d;
+    --gh-border-muted: #21262d;
+    --gh-text: #e6edf3;
+    --gh-text-muted: #8b949e;
+    --gh-accent: #58a6ff;
+    --gh-btn-primary: #238636;
+    --gh-btn-primary-hover: #2ea043;
+    --gh-btn-primary-border: rgba(240, 246, 252, 0.1);
+    --gh-btn-default-bg: #21262d;
+    --gh-btn-default-hover: #30363d;
+    --gh-code-bg: #0d1117;
+    --gh-tag-bg: rgba(56, 139, 253, 0.15);
+    --gh-tag-text: #58a6ff;
+    --gh-tag-hover-bg: #1f6feb;
+    --gh-danger: #f85149;
+    --gh-success: #3fb950;
+    --gh-success-bg: rgba(46, 160, 67, 0.15);
+    --gh-warning: #d29922;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    background-color: var(--gh-bg);
+    color: var(--gh-text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.gh-main {
+    flex: 1 0 auto;
+}
+
+a {
+    color: var(--gh-accent);
+}
+
+/* GitHub Header Bar */
+.gh-navbar {
+    background-color: var(--gh-header-bg);
+    border-bottom: 1px solid var(--gh-border);
+    min-height: 56px;
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+}
+
+.gh-navbar .navbar-brand {
+    color: var(--gh-text);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.gh-navbar .navbar-brand:hover {
+    color: var(--gh-text);
+}
+
+.gh-nav-link {
+    color: var(--gh-text) !important;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 10px !important;
+    border-radius: 6px;
+    transition: background-color 0.12s ease;
+}
+
+.gh-nav-link:hover {
+    background-color: var(--gh-btn-default-hover);
+}
+
+.gh-nav-link.active {
+    font-weight: 600;
+    background-color: var(--gh-btn-default-hover);
+}
+
+/* Cards & Form Controls (Flat 1px Primer Style) */
+.card {
+    background-color: var(--gh-bg);
+    border: 1px solid var(--gh-border) !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+}
+
+.card.bg-body-tertiary,
+.bg-body-tertiary {
+    background-color: var(--gh-bg-subtle) !important;
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+    background-color: var(--gh-bg);
+    border: 1px solid var(--gh-border);
+    border-radius: 6px;
+    color: var(--gh-text);
+    font-size: 14px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--gh-bg);
+    color: var(--gh-text);
+    border-color: var(--gh-accent);
+    box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15);
+}
+
+/* GitHub Buttons */
+.btn {
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 14px;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.btn-sm {
+    font-size: 12px;
+    padding: 3px 10px;
+}
+
+.btn-primary {
+    background-color: var(--gh-btn-primary);
+    border-color: var(--gh-btn-primary-border);
+    color: #ffffff;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: var(--gh-btn-primary-hover) !important;
+    border-color: var(--gh-btn-primary-border) !important;
+    color: #ffffff !important;
+}
+
+.gh-btn,
+.btn-outline-secondary {
+    background-color: var(--gh-btn-default-bg);
+    border: 1px solid var(--gh-border);
+    color: var(--gh-text);
+}
+
+.gh-btn:hover,
+.btn-outline-secondary:hover {
+    background-color: var(--gh-btn-default-hover);
+    border-color: var(--gh-border);
+    color: var(--gh-text);
+}
+
+.btn-outline-danger {
+    color: var(--gh-danger);
+    border-color: var(--gh-border);
+    background-color: var(--gh-btn-default-bg);
+}
+
+.btn-outline-danger:hover {
+    background-color: var(--gh-danger);
+    border-color: var(--gh-danger);
+    color: #ffffff;
+}
+
+/* GitHub Gist Snippet Card */
+.gh-gist-card {
+    border: 1px solid var(--gh-border);
+    border-radius: 6px;
+    background-color: var(--gh-bg);
+    overflow: hidden;
+}
+
+.gh-gist-header {
+    background-color: var(--gh-bg-subtle);
+    border-bottom: 1px solid var(--gh-border);
+    padding: 10px 16px;
+}
+
+.gh-gist-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--gh-accent);
+    margin: 0;
+}
+
+.gh-gist-meta {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--gh-border-muted);
+    background-color: var(--gh-bg);
+}
+
+.gh-code-pre {
+    margin: 0;
+    padding: 14px 16px;
+    background-color: var(--gh-code-bg);
+    color: var(--gh-text);
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    max-height: 280px;
+    overflow: auto;
+    tab-size: 4;
+}
+
+.gh-code-pre-tall {
+    max-height: 520px;
+}
+
+/* Outlined Visibility Pill */
+.gh-visibility-pill {
+    display: inline-block;
+    padding: 1px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    border: 1px solid var(--gh-border);
+    border-radius: 2em;
+    color: var(--gh-text-muted);
+    background-color: transparent;
+}
+
+.gh-visibility-pill.is-public {
+    color: var(--gh-success);
+    border-color: var(--gh-success);
+    background-color: var(--gh-success-bg);
+}
+
+/* GitHub Topic Tag Pills */
+.gh-topic-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    border-radius: 2em;
+    background-color: var(--gh-tag-bg);
+    color: var(--gh-tag-text);
+    text-decoration: none;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.gh-topic-pill:hover {
+    background-color: var(--gh-tag-hover-bg);
+    color: #ffffff;
+}
+
+/* Language Color Dots */
+.gh-lang-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--gh-text-muted);
+    font-weight: 500;
+}
+
+.gh-lang-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    background-color: #8b949e;
+    flex-shrink: 0;
+}
+
+.lang-php { background-color: #4f5d95; }
+.lang-javascript { background-color: #f1e05a; }
+.lang-python { background-color: #3572a5; }
+.lang-html { background-color: #e34c26; }
+.lang-css { background-color: #563d7c; }
+.lang-sql { background-color: #e38c00; }
+.lang-java { background-color: #b07219; }
+.lang-cpp { background-color: #f34b7d; }
+.lang-csharp { background-color: #178600; }
+.lang-typescript { background-color: #3178c6; }
+.lang-bash { background-color: #89e051; }
+.lang-json { background-color: #292929; }
+.lang-markdown { background-color: #083fa1; }
+
+/* Pagination & Tables */
+.pagination .page-link {
+    background-color: var(--gh-bg);
+    border-color: var(--gh-border);
+    color: var(--gh-accent);
+    font-size: 13px;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--gh-accent);
+    border-color: var(--gh-accent);
+    color: #ffffff;
+}
+
+.pagination .page-item.disabled .page-link {
+    background-color: var(--gh-bg-subtle);
+    border-color: var(--gh-border);
+    color: var(--gh-text-muted);
+}
+
+.table {
+    --bs-table-bg: var(--gh-bg);
+    --bs-table-color: var(--gh-text);
+    --bs-table-border-color: var(--gh-border);
+    --bs-table-hover-bg: var(--gh-bg-subtle);
+}
+
+/* GitHub Footer */
+.gh-footer {
+    border-top: 1px solid var(--gh-border);
+    color: var(--gh-text-muted);
+    font-size: 12px;
+    padding: 20px 0;
+    margin-top: 48px;
+}

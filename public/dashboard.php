@@ -30,36 +30,39 @@ $availableLanguages = $snippetModel->getUserLanguages($userId);
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+<div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom flex-wrap gap-2">
     <div>
-        <h2 class="fw-bold mb-0">My Snippets</h2>
-        <p class="text-secondary mb-0">Welcome back, <strong><?php echo htmlspecialchars($_SESSION['username']); ?></strong>! You have <?php echo $totalCount; ?> saved snippet(s).</p>
+        <div class="d-flex align-items-center gap-2">
+            <h2 class="h4 fw-semibold mb-0">My Snippets</h2>
+            <span class="gh-visibility-pill"><?php echo $totalCount; ?></span>
+        </div>
+        <p class="text-secondary small mb-0 mt-1">Signed in as <strong>@<?php echo htmlspecialchars($_SESSION['username']); ?></strong></p>
     </div>
-    <a href="snippet_form.php" class="btn btn-primary">
-        + New Snippet
+    <a href="snippet_form.php" class="btn btn-primary btn-sm px-3 py-1">
+        + New snippet
     </a>
 </div>
 
 <?php if (!empty($tag)): ?>
     <div class="alert alert-info py-2 d-flex justify-content-between align-items-center mb-3">
         <span>Filtering by tag: <strong>#<?php echo htmlspecialchars($tag); ?></strong></span>
-        <a href="dashboard.php" class="btn btn-sm btn-outline-info">Clear Tag Filter ✕</a>
+        <a href="dashboard.php" class="btn btn-sm gh-btn">Clear tag ✕</a>
     </div>
 <?php endif; ?>
 
 <!-- Search and Filter Bar -->
-<div class="card shadow-sm border-0 mb-4 p-3 bg-body-tertiary">
+<div class="card mb-4 p-2 bg-body-tertiary">
     <form method="GET" action="dashboard.php" id="filterForm" class="row g-2 align-items-center">
         <div class="col-md-5">
-            <div class="input-group">
-                <span class="input-group-text bg-body" id="searchSpinner">🔍</span>
-                <input type="text" id="liveSearchInput" name="search" class="form-control" placeholder="Type to live search..." 
+            <div class="input-group input-group-sm">
+                <span class="input-group-text" id="searchSpinner">🔍</span>
+                <input type="text" id="liveSearchInput" name="search" class="form-control" placeholder="Find a snippet..." 
                        value="<?php echo htmlspecialchars($search); ?>" autocomplete="off">
             </div>
         </div>
         <div class="col-md-3">
-            <select id="liveLanguageSelect" name="language" class="form-select">
-                <option value="">All Languages</option>
+            <select id="liveLanguageSelect" name="language" class="form-select form-select-sm">
+                <option value="">Language: All</option>
                 <?php foreach ($availableLanguages as $lang): ?>
                     <option value="<?php echo htmlspecialchars($lang); ?>" <?php echo ($language === $lang) ? 'selected' : ''; ?>>
                         <?php echo htmlspecialchars(ucfirst($lang)); ?>
@@ -68,11 +71,11 @@ require_once __DIR__ . '/../includes/header.php';
             </select>
         </div>
         <div class="col-md-2">
-            <button type="submit" class="btn btn-dark w-100">Filter</button>
+            <button type="submit" class="btn btn-sm gh-btn w-100">Filter</button>
         </div>
         <?php if (!empty($search) || !empty($language) || !empty($tag)): ?>
             <div class="col-md-2">
-                <a href="dashboard.php" class="btn btn-outline-secondary w-100">Reset</a>
+                <a href="dashboard.php" class="btn btn-sm gh-btn w-100">Reset</a>
             </div>
         <?php endif; ?>
     </form>
@@ -81,86 +84,80 @@ require_once __DIR__ . '/../includes/header.php';
 <div id="snippetFeedContainer">
 <!-- Snippet Feed -->
 <?php if (empty($snippets)): ?>
-    <div class="text-center py-5 border rounded-3 bg-body-tertiary shadow-sm">
-        <div class="display-6 text-muted mb-3">📄</div>
-        <h4>No snippets found</h4>
-        <p class="text-secondary">
+    <div class="text-center py-5 border rounded-2 bg-body-tertiary">
+        <div class="fs-2 text-secondary mb-2">📄</div>
+        <h5 class="fw-semibold">No snippets found</h5>
+        <p class="text-secondary small mb-3">
             <?php if (!empty($search) || !empty($language) || !empty($tag)): ?>
-                Try adjusting your search criteria or resetting filters.
+                Try adjusting your search query or clearing active filters.
             <?php else: ?>
-                You haven't added any snippets yet. Save your first code block!
+                Your vault is empty. Create your first code snippet to get started.
             <?php endif; ?>
         </p>
-        <a href="snippet_form.php" class="btn btn-primary mt-2">Create First Snippet</a>
+        <a href="snippet_form.php" class="btn btn-primary btn-sm px-3">New snippet</a>
     </div>
 <?php else: ?>
-    <div class="row g-4">
+    <div class="d-flex flex-column gap-3">
         <?php foreach ($snippets as $s): ?>
-            <div class="col-12" id="snippet-card-<?php echo $s['id']; ?>">
-                <div class="card shadow-sm border-0">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-2 flex-wrap gap-2">
-                            <div>
-                                <h4 class="card-title fw-bold mb-1">
-                                    <?php echo htmlspecialchars($s['title']); ?>
-                                </h4>
-                                <div class="d-flex align-items-center gap-2 flex-wrap">
-                                    <span class="badge bg-secondary"><?php echo htmlspecialchars(strtoupper($s['language'])); ?></span>
-                                    <?php if ($s['is_public']): ?>
-                                        <span class="badge bg-success">Shared (Public)</span>
-                                    <?php else: ?>
-                                        <span class="badge bg-dark-subtle text-dark">Private</span>
-                                    <?php endif; ?>
-
-                                    <?php if (!empty($s['tag_names'])): ?>
-                                        <?php foreach (explode(',', $s['tag_names']) as $t): ?>
-                                            <a href="dashboard.php?tag=<?php echo urlencode(trim($t)); ?>" class="badge bg-info-subtle text-info-emphasis text-decoration-none">
-                                                #<?php echo htmlspecialchars(trim($t)); ?>
-                                            </a>
-                                        <?php endforeach; ?>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-                            <div class="text-secondary small">
-                                <?php echo date('M d, Y', strtotime($s['created_at'])); ?>
-                            </div>
+            <?php $langClass = 'lang-' . preg_replace('/[^a-z0-9]/', '', strtolower($s['language'])); ?>
+            <div id="snippet-card-<?php echo $s['id']; ?>">
+                <div class="gh-gist-card">
+                    <!-- GitHub Gist Header Bar -->
+                    <div class="gh-gist-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="gh-lang-label">
+                                <span class="gh-lang-dot <?php echo htmlspecialchars($langClass); ?>"></span>
+                                <?php echo htmlspecialchars(strtoupper($s['language'])); ?>
+                            </span>
+                            <span class="text-secondary">/</span>
+                            <a href="snippet_form.php?id=<?php echo $s['id']; ?>" class="gh-gist-title text-decoration-none">
+                                <?php echo htmlspecialchars($s['title']); ?>
+                            </a>
+                            <?php if ($s['is_public']): ?>
+                                <span class="gh-visibility-pill is-public">Public</span>
+                            <?php else: ?>
+                                <span class="gh-visibility-pill">Private</span>
+                            <?php endif; ?>
                         </div>
 
-                        <?php if (!empty($s['description'])): ?>
-                            <p class="card-text text-muted mb-3"><?php echo nl2br(htmlspecialchars($s['description'])); ?></p>
-                        <?php endif; ?>
-
-                        <!-- Code Box -->
-                        <div class="position-relative mb-3">
-                            <pre class="bg-dark text-light p-3 rounded-3 mb-0" style="max-height: 250px; overflow-y: auto;"><code><?php echo htmlspecialchars($s['code']); ?></code></pre>
-                            <button class="btn btn-sm btn-outline-light position-absolute top-0 end-0 m-2 copy-btn" 
-                                    data-code="<?php echo htmlspecialchars($s['code']); ?>">
-                                Copy
+                        <div class="d-flex align-items-center gap-1 flex-wrap">
+                            <span class="text-secondary small me-2"><?php echo date('M d, Y', strtotime($s['created_at'])); ?></span>
+                            <button class="btn btn-sm gh-btn copy-btn" data-code="<?php echo htmlspecialchars($s['code']); ?>">Copy</button>
+                            <a href="snippet_form.php?id=<?php echo $s['id']; ?>" class="btn btn-sm gh-btn">Edit</a>
+                            <a href="toggle_share.php?id=<?php echo $s['id']; ?>" class="btn btn-sm gh-btn">
+                                <?php echo $s['is_public'] ? '🔒 Unshare' : '🔗 Share'; ?>
+                            </a>
+                            <?php if ($s['is_public'] && !empty($s['share_token'])): ?>
+                                <a href="share.php?token=<?php echo urlencode($s['share_token']); ?>" target="_blank" class="btn btn-sm gh-btn text-success">
+                                    Link ↗
+                                </a>
+                            <?php endif; ?>
+                            <button class="btn btn-sm btn-outline-danger delete-btn" data-id="<?php echo $s['id']; ?>">
+                                Delete
                             </button>
                         </div>
-
-                        <!-- Card Actions -->
-                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 border-top">
-                            <div>
-                                <a href="snippet_form.php?id=<?php echo $s['id']; ?>" class="btn btn-sm btn-outline-primary me-2">Edit</a>
-                                <button class="btn btn-sm btn-outline-danger delete-btn me-2" data-id="<?php echo $s['id']; ?>">
-                                    Delete
-                                </button>
-                                
-                                <!-- Share / Stop Sharing Toggle Button -->
-                                <a href="toggle_share.php?id=<?php echo $s['id']; ?>" class="btn btn-sm <?php echo $s['is_public'] ? 'btn-outline-warning' : 'btn-outline-success'; ?>">
-                                    <?php echo $s['is_public'] ? '🔒 Revoke Share' : '🔗 Share'; ?>
-                                </a>
-                            </div>
-                            <div>
-                                <?php if ($s['is_public'] && !empty($s['share_token'])): ?>
-                                    <a href="share.php?token=<?php echo urlencode($s['share_token']); ?>" target="_blank" class="btn btn-sm btn-success">
-                                        View Public Link ↗
-                                    </a>
-                                <?php endif; ?>
-                            </div>
-                        </div>
                     </div>
+
+                    <!-- Description & Topic Tags Row -->
+                    <?php if (!empty($s['description']) || !empty($s['tag_names'])): ?>
+                        <div class="gh-gist-meta d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <?php if (!empty($s['description'])): ?>
+                                <div class="text-secondary small"><?php echo nl2br(htmlspecialchars($s['description'])); ?></div>
+                            <?php endif; ?>
+                            <?php if (!empty($s['tag_names'])): ?>
+                                <div class="d-flex align-items-center gap-1 flex-wrap">
+                                    <?php foreach (explode(',', $s['tag_names']) as $t): ?>
+                                        <a href="dashboard.php?tag=<?php echo urlencode(trim($t)); ?>" class="gh-topic-pill">
+                                            #<?php echo htmlspecialchars(trim($t)); ?>
+                                        </a>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- Code Block -->
+                    <pre class="gh-code-pre"><code><?php echo htmlspecialchars($s['code']); ?></code></pre>
                 </div>
             </div>
         <?php endforeach; ?>

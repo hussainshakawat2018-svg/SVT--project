@@ -11,11 +11,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 await navigator.clipboard.writeText(codeToCopy);
                 const originalText = button.textContent;
                 button.textContent = 'Copied! ✓';
-                button.classList.replace('btn-outline-light', 'btn-success');
+                button.classList.add('text-success', 'border-success');
 
                 setTimeout(() => {
                     button.textContent = originalText;
-                    button.classList.replace('btn-success', 'btn-outline-light');
+                    button.classList.remove('text-success', 'border-success');
                 }, 2000);
             } catch (err) {
                 console.error('Failed to copy: ', err);
@@ -80,10 +80,30 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 3. Dark Mode Toggle with Database Persistence (Advanced Feature)
+    // 3. Dark Mode Toggle with Cookie, localStorage & Database Persistence
     const themeToggleBtn = document.getElementById('themeToggleBtn');
     const themeIcon = document.getElementById('themeIcon');
     const htmlTag = document.documentElement;
+
+    function applyThemeUI(theme) {
+        const isDark = (theme === 'dark');
+        htmlTag.setAttribute('data-bs-theme', isDark ? 'dark' : 'light');
+        if (themeIcon) {
+            themeIcon.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+        }
+    }
+
+    // Keep browser storage synced with server-rendered theme
+    const initialTheme = htmlTag.getAttribute('data-bs-theme') || 'light';
+    localStorage.setItem('codesnip_theme', initialTheme);
+    document.cookie = `codesnip_theme=${initialTheme}; path=/; max-age=31536000; SameSite=Lax`;
+
+    // Sync theme instantly across all open tabs/windows
+    window.addEventListener('storage', (event) => {
+        if (event.key === 'codesnip_theme' && event.newValue) {
+            applyThemeUI(event.newValue);
+        }
+    });
 
     if (themeToggleBtn) {
         themeToggleBtn.addEventListener('click', async () => {
@@ -91,11 +111,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const newTheme = (currentTheme === 'dark') ? 'light' : 'dark';
             const isDarkInt = (newTheme === 'dark') ? 1 : 0;
 
-            // Instantly apply change visually
-            htmlTag.setAttribute('data-bs-theme', newTheme);
-            themeIcon.textContent = (newTheme === 'dark') ? '☀️ Light' : '🌙 Dark';
+            // Instantly apply change visually & persist in browser
+            applyThemeUI(newTheme);
+            localStorage.setItem('codesnip_theme', newTheme);
+            document.cookie = `codesnip_theme=${newTheme}; path=/; max-age=31536000; SameSite=Lax`;
 
-            // Persist to database via Fetch
+            // Persist to session & database via Fetch
             try {
                 await fetch('/codesnip-vault/public/toggle_theme.php', {
                     method: 'POST',
@@ -121,68 +142,71 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (snippets.length === 0) {
             feedContainer.innerHTML = `
-                <div class="text-center py-5 border rounded-3 bg-body-tertiary shadow-sm">
-                    <div class="display-6 text-muted mb-3">🔍</div>
-                    <h4>No matching snippets found</h4>
-                    <p class="text-secondary">Try searching for different keywords or clearing language filters.</p>
+                <div class="text-center py-5 border rounded-2 bg-body-tertiary">
+                    <div class="fs-2 text-secondary mb-2">🔍</div>
+                    <h5 class="fw-semibold">No matching snippets found</h5>
+                    <p class="text-secondary small mb-0">Try searching for different keywords or clearing language filters.</p>
                 </div>
             `;
             return;
         }
 
-        let html = '<div class="row g-4">';
+        let html = '<div class="d-flex flex-column gap-3">';
         snippets.forEach(s => {
+            const langClean = (s.language || '').toLowerCase().replace(/[^a-z0-9]/g, '');
             const isPublicBadge = (s.is_public == 1)
-                ? '<span class="badge bg-success">Shared (Public)</span>'
-                : '<span class="badge bg-dark-subtle text-dark">Private</span>';
+                ? '<span class="gh-visibility-pill is-public">Public</span>'
+                : '<span class="gh-visibility-pill">Private</span>';
 
             let tagsHtml = '';
             if (s.tag_names) {
                 s.tag_names.split(',').forEach(t => {
                     const trimmed = t.trim();
-                    tagsHtml += `<a href="dashboard.php?tag=${encodeURIComponent(trimmed)}" class="badge bg-info-subtle text-info-emphasis text-decoration-none">#${escapeHtml(trimmed)}</a> `;
+                    tagsHtml += `<a href="dashboard.php?tag=${encodeURIComponent(trimmed)}" class="gh-topic-pill">#${escapeHtml(trimmed)}</a> `;
                 });
             }
 
             const shareBtn = (s.is_public == 1)
-                ? `<a href="toggle_share.php?id=${s.id}" class="btn btn-sm btn-outline-warning">🔒 Revoke Share</a>`
-                : `<a href="toggle_share.php?id=${s.id}" class="btn btn-sm btn-outline-success">🔗 Share</a>`;
+                ? `<a href="toggle_share.php?id=${s.id}" class="btn btn-sm gh-btn">🔒 Unshare</a>`
+                : `<a href="toggle_share.php?id=${s.id}" class="btn btn-sm gh-btn">🔗 Share</a>`;
 
             const viewLink = (s.is_public == 1 && s.share_token)
-                ? `<a href="share.php?token=${encodeURIComponent(s.share_token)}" target="_blank" class="btn btn-sm btn-success">View Public Link ↗</a>`
+                ? `<a href="share.php?token=${encodeURIComponent(s.share_token)}" target="_blank" class="btn btn-sm gh-btn text-success">Link ↗</a>`
+                : '';
+
+            const metaSection = (s.description || tagsHtml)
+                ? `<div class="gh-gist-meta d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        ${s.description ? `<div class="text-secondary small">${escapeHtml(s.description)}</div>` : ''}
+                        ${tagsHtml ? `<div class="d-flex align-items-center gap-1 flex-wrap">${tagsHtml}</div>` : ''}
+                   </div>`
                 : '';
 
             const dateStr = new Date(s.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
             html += `
-                <div class="col-12" id="snippet-card-${s.id}">
-                    <div class="card shadow-sm border-0">
-                        <div class="card-body">
-                            <div class="d-flex justify-content-between align-items-start mb-2 flex-wrap gap-2">
-                                <div>
-                                    <h4 class="card-title fw-bold mb-1">${escapeHtml(s.title)}</h4>
-                                    <div class="d-flex align-items-center gap-2 flex-wrap">
-                                        <span class="badge bg-secondary">${escapeHtml(s.language.toUpperCase())}</span>
-                                        ${isPublicBadge}
-                                        ${tagsHtml}
-                                    </div>
-                                </div>
-                                <div class="text-secondary small">${dateStr}</div>
+                <div id="snippet-card-${s.id}">
+                    <div class="gh-gist-card">
+                        <div class="gh-gist-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="gh-lang-label">
+                                    <span class="gh-lang-dot lang-${escapeHtml(langClean)}"></span>
+                                    ${escapeHtml((s.language || '').toUpperCase())}
+                                </span>
+                                <span class="text-secondary">/</span>
+                                <a href="snippet_form.php?id=${s.id}" class="gh-gist-title text-decoration-none">${escapeHtml(s.title)}</a>
+                                ${isPublicBadge}
                             </div>
-                            ${s.description ? `<p class="card-text text-muted mb-3">${escapeHtml(s.description)}</p>` : ''}
-                            <div class="position-relative mb-3">
-                                <pre class="bg-dark text-light p-3 rounded-3 mb-0" style="max-height: 250px; overflow-y: auto;"><code>${escapeHtml(s.code)}</code></pre>
-                                <button class="btn btn-sm btn-outline-light position-absolute top-0 end-0 m-2 copy-btn" data-code="${escapeHtml(s.code)}">Copy</button>
-                            </div>
-                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2 border-top">
-                                <div>
-                                    <a href="snippet_form.php?id=${s.id}" class="btn btn-sm btn-outline-primary me-2">Edit</a>
-                                    <button class="btn btn-sm btn-outline-danger delete-btn me-2" data-id="${s.id}">Delete</button>
-                                    ${shareBtn}
-                                </div>
-                                <div>${viewLink}</div>
+                            <div class="d-flex align-items-center gap-1 flex-wrap">
+                                <span class="text-secondary small me-2">${dateStr}</span>
+                                <button class="btn btn-sm gh-btn copy-btn" data-code="${escapeHtml(s.code)}">Copy</button>
+                                <a href="snippet_form.php?id=${s.id}" class="btn btn-sm gh-btn">Edit</a>
+                                ${shareBtn}
+                                ${viewLink}
+                                <button class="btn btn-sm btn-outline-danger delete-btn" data-id="${s.id}">Delete</button>
                             </div>
                         </div>
+                        ${metaSection}
+                        <pre class="gh-code-pre"><code>${escapeHtml(s.code)}</code></pre>
                     </div>
                 </div>
             `;
@@ -231,7 +255,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (code) {
                     await navigator.clipboard.writeText(code);
                     btn.textContent = 'Copied! ✓';
-                    setTimeout(() => btn.textContent = 'Copy', 2000);
+                    btn.classList.add('text-success', 'border-success');
+                    setTimeout(() => {
+                        btn.textContent = 'Copy';
+                        btn.classList.remove('text-success', 'border-success');
+                    }, 2000);
                 }
             });
         });
